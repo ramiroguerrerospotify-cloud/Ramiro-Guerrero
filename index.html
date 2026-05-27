@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0a0a0a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>RAMI · Volumen Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@1,300;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0a0a;--bg-elev:#141414;--bg-elev-2:#1c1c1c;
+    --line:#262626;--line-soft:#1f1f1f;
+    --text:#f5f5f0;--text-dim:#a3a39e;--text-faint:#5a5a55;
+    --accent:#e8ff3a;--accent-dim:#7a8a1f;
+    --gold:#d4af37;--gold-dim:#8a7320;
+    --warn:#ff6b3d;--ok:#4ade80;
+    --protein:#ff6b3d;--carbs:#e8ff3a;--fats:#60a5fa;--water:#22d3ee;
+    --radius:18px;--radius-sm:12px;
+    --safe-top:env(safe-area-inset-top,0);--safe-bottom:env(safe-area-inset-bottom,0);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding-top:var(--safe-top);padding-bottom:calc(80px + var(--safe-bottom));
+    background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(232,255,58,0.06),transparent 60%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(212,175,55,0.05),transparent 60%),var(--bg);}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.4;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");}
+  .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);background:rgba(10,10,10,0.7);border-bottom:1px solid var(--line-soft);padding:14px 20px;padding-top:calc(14px + var(--safe-top));display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));display:grid;place-items:center;font-weight:800;color:#000;font-size:14px;box-shadow:0 0 24px rgba(232,255,58,0.3)}
+  .brand-name{font-weight:800;font-size:14px;letter-spacing:0.02em}
+  .brand-name .dim{color:var(--text-faint);font-weight:400}
+  .streak{display:flex;align-items:center;gap:6px;background:var(--bg-elev);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+  .container{max-width:480px;margin:0 auto;padding:0 16px;position:relative;z-index:2}
+
+  .verse{margin-top:18px;padding:20px 22px 18px;border-radius:var(--radius);background:radial-gradient(circle at 0% 100%,rgba(212,175,55,0.1),transparent 50%),linear-gradient(180deg,#1a1a1a 0%,#0f0f0f 100%);border:1px solid rgba(212,175,55,0.25);position:relative;overflow:hidden}
+  .verse::before{content:"✝";position:absolute;top:-40px;right:-20px;font-size:140px;font-family:'Cormorant Garamond',serif;color:rgba(212,175,55,0.08);line-height:1;font-style:italic;font-weight:300}
+  .verse-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .verse-label::before{content:"✦";color:var(--gold)}
+  .verse-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:18px;line-height:1.45;color:var(--text);margin-bottom:10px;position:relative;z-index:1}
+  .verse-ref{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);font-weight:600;letter-spacing:0.05em;position:relative;z-index:1}
+
+  .hero{margin-top:14px;padding:24px 22px;border-radius:var(--radius);background:radial-gradient(circle at 100% 0%,rgba(232,255,58,0.15),transparent 50%),linear-gradient(180deg,var(--bg-elev) 0%,var(--bg-elev-2) 100%);border:1px solid var(--line);position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-30px;right:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(232,255,58,0.12),transparent 70%);pointer-events:none}
+  .hero-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px}
+  .hero-title{font-size:30px;line-height:1;font-weight:800;letter-spacing:-0.03em;margin-bottom:6px}
+  .hero-title em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--accent)}
+  .hero-sub{color:var(--text-dim);font-size:14px;margin-bottom:18px}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .hero-stat{background:rgba(255,255,255,0.03);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 12px}
+  .hero-stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.1em}
+  .hero-stat-val{font-size:18px;font-weight:700;margin-top:2px}
+  .hero-stat-unit{font-size:11px;color:var(--text-dim);font-weight:400;margin-left:2px}
+
+  .section-title{display:flex;align-items:center;justify-content:space-between;margin:32px 4px 14px}
+  .section-title h2{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.15em;font-weight:600}
+  .section-title .count{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text-faint);background:var(--bg-elev);padding:3px 8px;border-radius:6px;border:1px solid var(--line-soft)}
+
+  .macros-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .macros-total{display:flex;align-items:baseline;gap:8px;margin-bottom:18px}
+  .macros-total .num{font-size:36px;font-weight:800;letter-spacing:-0.03em}
+  .macros-total .unit{color:var(--text-dim);font-size:14px}
+  .macros-total .badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(74,222,128,0.1);color:var(--ok);padding:4px 10px;border-radius:999px;border:1px solid rgba(74,222,128,0.2)}
+  .macro-row{display:flex;flex-direction:column;gap:12px}
+  .macro-item{display:flex;align-items:center;gap:12px}
+  .macro-ring{width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex-shrink:0;position:relative}
+  .macro-ring::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--bg-elev)}
+  .macro-info{flex:1}
+  .macro-name{font-size:13px;font-weight:600}
+  .macro-vals{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);margin-top:1px}
+  .macro-pct{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+
+  .hydra-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .hydra-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+  .hydra-card.water::before{content:"";position:absolute;bottom:0;left:0;right:0;height:30%;background:linear-gradient(180deg,transparent,rgba(34,211,238,0.08));pointer-events:none}
+  .hydra-card.salt::before{content:"";position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle,rgba(245,245,240,0.06),transparent 70%);pointer-events:none}
+  .hydra-icon{font-size:20px;margin-bottom:8px;display:block}
+  .hydra-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.1em}
+  .hydra-val{font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-0.02em}
+  .hydra-val .small{font-size:13px;color:var(--text-dim);font-weight:500}
+  .hydra-note{font-size:11px;color:var(--text-dim);margin-top:6px;line-height:1.4}
+
+  .timeline{position:relative;padding-left:24px}
+  .timeline::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:linear-gradient(180deg,var(--accent),var(--line-soft),var(--accent));opacity:0.4}
+  .meal{position:relative;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;margin-bottom:14px;cursor:pointer;transition:transform 0.2s ease,border-color 0.2s ease}
+  .meal:active{transform:scale(0.99)}
+  .meal::before{content:"";position:absolute;left:-20px;top:24px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg),0 0 12px rgba(232,255,58,0.4)}
+  .meal.key{border-color:rgba(232,255,58,0.3)}
+  .meal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .meal-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;font-weight:600}
+  .meal-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);background:var(--bg-elev-2);padding:3px 8px;border-radius:6px}
+  .meal-title{font-size:18px;font-weight:700;letter-spacing:-0.01em;margin-bottom:2px}
+  .meal-title em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--accent)}
+  .meal-subtitle{font-size:12px;color:var(--text-dim);margin-bottom:12px}
+  .meal-items{display:flex;flex-direction:column;gap:6px}
+  .meal-item{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:1.4}
+  .meal-item .qty{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);font-weight:600;min-width:60px}
+  .meal-item .name{color:var(--text)}
+  .meal-macros{display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-family:'JetBrains Mono',monospace;font-size:10px}
+  .meal-macro{display:flex;flex-direction:column;gap:2px}
+  .meal-macro-label{color:var(--text-faint);font-size:9px;letter-spacing:0.05em}
+  .meal-macro-val{color:var(--text);font-weight:600;font-size:11px}
+  .meal-macro.kcal .meal-macro-val{color:var(--accent)}
+  .meal-why{margin-top:10px;padding:10px 12px;background:rgba(232,255,58,0.04);border-left:2px solid var(--accent);border-radius:6px;font-size:11.5px;color:var(--text-dim);line-height:1.5}
+  .meal-why .label{color:var(--accent);font-weight:600;font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:3px}
+
+  .supp-group-title{display:flex;align-items:center;gap:10px;margin:24px 4px 10px}
+  .supp-group-title .num{font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:var(--accent);line-height:1}
+  .supp-group-title .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.12em}
+  .supp-group-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .supp-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+  .supp-pill{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--bg-elev-2),#0a0a0a);border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0;font-size:18px}
+  .supp-pill.key{background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:#000;border-color:var(--accent);box-shadow:0 0 16px rgba(232,255,58,0.3)}
+  .supp-info{flex:1;min-width:0}
+  .supp-name{font-size:13.5px;font-weight:700;margin-bottom:2px;line-height:1.2}
+  .supp-meta{font-size:11px;color:var(--text-dim);line-height:1.3}
+  .supp-meta .dose{font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:600}
+  .supp-when{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);background:var(--bg-elev-2);padding:4px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+
+  .foods-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .food-card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px}
+  .food-emoji{font-size:24px;margin-bottom:6px}
+  .food-name{font-size:13px;font-weight:700;margin-bottom:3px}
+  .food-benefit{font-size:10.5px;color:var(--text-dim);line-height:1.4}
+
+  .schedule{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .schedule-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
+  .schedule-row:last-child{border-bottom:none}
+  .schedule-row.highlight{background:rgba(232,255,58,0.04)}
+  .schedule-time{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent);min-width:62px}
+  .schedule-action{font-size:13px;flex:1;line-height:1.3}
+  .schedule-icon{font-size:14px;color:var(--text-faint)}
+
+  .key-card{background:linear-gradient(135deg,var(--bg-elev),var(--bg-elev-2));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:10px;position:relative;overflow:hidden}
+  .key-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--accent),transparent)}
+  .key-num{font-family:'Instrument Serif',serif;font-style:italic;font-size:42px;color:var(--accent);line-height:0.8;margin-bottom:6px;font-weight:400}
+  .key-title{font-size:15px;font-weight:700;margin-bottom:6px}
+  .key-body{font-size:12.5px;color:var(--text-dim);line-height:1.5}
+
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,10,10,0.85);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-top:1px solid var(--line);padding:10px 8px;padding-bottom:calc(10px + var(--safe-bottom));display:flex;justify-content:space-around;align-items:center}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--text-faint);padding:6px 8px;border-radius:10px;transition:color 0.2s;font-family:inherit}
+  .nav-item.active{color:var(--accent)}
+  .nav-icon{font-size:18px}
+  .nav-label{font-size:9px;font-family:'JetBrains Mono',monospace;font-weight:600;letter-spacing:0.05em;text-transform:uppercase}
+
+  .view{display:none;animation:fadeIn 0.3s ease}
+  .view.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .footer-note{text-align:center;margin-top:32px;padding:0 20px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.1em;text-transform:uppercase}
+  .footer-note em{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent);text-transform:none;letter-spacing:0}
+
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px var(--bg),0 0 12px rgba(232,255,58,0.4)}50%{box-shadow:0 0 0 4px var(--bg),0 0 24px rgba(232,255,58,0.8)}}
+  .meal.key::before{animation:pulse 2.5s ease-in-out infinite}
+
+  .scripture-card{background:linear-gradient(135deg,rgba(212,175,55,0.04),transparent 60%),var(--bg-elev);border:1px solid rgba(212,175,55,0.18);border-radius:var(--radius);padding:24px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+  .scripture-card::before{content:"❝";position:absolute;top:-14px;right:14px;font-size:80px;color:rgba(212,175,55,0.12);font-family:'Cormorant Garamond',serif;line-height:1}
+  .scripture-cat{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .scripture-cat::before{content:"✦";color:var(--gold)}
+  .scripture-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:17px;line-height:1.5;color:var(--text);margin-bottom:12px;position:relative;z-index:1}
+  .scripture-ref{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);font-weight:600;letter-spacing:0.05em;padding-top:10px;border-top:1px solid rgba(212,175,55,0.15)}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">R</div>
+    <div><div class="brand-name">RAMI <span class="dim">/ volumen protocol</span></div></div>
+  </div>
+  <div class="streak"><span>🔥</span><span>Day 1</span></div>
+</header>
+
+<div class="container">
+
+  <div class="view active" id="view-dashboard">
+    <div class="verse">
+      <div class="verse-label">Versículo del día</div>
+      <div class="verse-text">"¿O ignoráis que vuestro cuerpo es templo del Espíritu Santo, el cual está en vosotros, el cual tenéis de Dios?"</div>
+      <div class="verse-ref">— 1 Corintios 6:19</div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-label">⟶ TODAY · VOLUMEN</div>
+      <h1 class="hero-title">Build <em>clean</em>.<br/>Stay full.</h1>
+      <p class="hero-sub">Doble sesión · Fuerza AM + LISS PM · 88 kg / 172 cm</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-label">Sup.</div><div class="hero-stat-val">+400<span class="hero-stat-unit">kcal</span></div></div>
+        <div class="hero-stat"><div class="hero-stat-label">Meals</div><div class="hero-stat-val">6</div></div>
+        <div class="hero-stat"><div class="hero-stat-label">Cardio</div><div class="hero-stat-val">40<span class="hero-stat-unit">min</span></div></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>⊹ Daily Macros</h2><div class="count">Target</div></div>
+    <div class="macros-card">
+      <div class="macros-total"><span class="num">3.450</span><span class="unit">kcal/día</span><span class="badge">SURPLUS</span></div>
+      <div class="macro-row">
+        <div class="macro-item">
+          <div class="macro-ring" style="--p:100;--c:var(--protein)"></div>
+          <div class="macro-info"><div class="macro-name">Proteína</div><div class="macro-vals">295 g · 3.35 g/kg</div></div>
+          <div class="macro-pct" style="color:var(--protein)">34%</div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-ring" style="--p:100;--c:var(--carbs)"></div>
+          <div class="macro-info"><div class="macro-name">Carbohidratos</div><div class="macro-vals">320 g · 3.6 g/kg</div></div>
+          <div class="macro-pct" style="color:var(--carbs)">38%</div>
+        </div>
+        <div class="macro-item">
+          <div class="macro-ring" style="--p:100;--c:var(--fats)"></div>
+          <div class="macro-info"><div class="macro-name">Grasas</div><div class="macro-vals">85 g · 0.95 g/kg</div></div>
+          <div class="macro-pct" style="color:var(--fats)">22%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>⊹ Hydration & Sodium</h2><div class="count">Daily</div></div>
+    <div class="hydra-grid">
+      <div class="hydra-card water">
+        <span class="hydra-icon">💧</span>
+        <div class="hydra-label">Agua</div>
+        <div class="hydra-val">3.8–4.2<span class="small"> L</span></div>
+        <div class="hydra-note">88 kg × 45 ml + 1 L cardio</div>
+      </div>
+      <div class="hydra-card salt">
+        <span class="hydra-icon">⊹</span>
+        <div class="hydra-label">Sal rosa</div>
+        <div class="hydra-val">5–7<span class="small"> g</span></div>
+        <div class="hydra-note">~2.000–2.800 mg sodio</div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>⊹ The 3 Anabolic Keys</h2><div class="count">Core</div></div>
+    <div class="key-card">
+      <div class="key-num">01</div>
+      <div class="key-title">Comida 2 · Ventana Anabólica</div>
+      <div class="key-body">Pico de insulina (2 bananas) + whey + creatina + glutamina = síntesis proteica máxima. Dentro de los 30 min post última serie. Innegociable.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-num">02</div>
+      <div class="key-title">Grasas a 85 g/día</div>
+      <div class="key-body">Tus hormonas (testo especialmente) necesitan grasas para producirse. Subir de 42 → 85 g es probablemente el cambio que más rendimiento te da.</div>
+    </div>
+    <div class="key-card">
+      <div class="key-num">03</div>
+      <div class="key-title">Sleep Stack</div>
+      <div class="key-body">El 60% del crecimiento muscular ocurre durmiendo. Magnesio + glicina + ashwagandha + hierbas: ahí se construye el músculo.</div>
+    </div>
+
+    <div class="footer-note"><em>Built clean.</em> · Volumen Protocol v2.0</div>
+  </div>
+
+  <div class="view" id="view-meals">
+    <div class="verse" style="margin-top:20px">
+      <div class="verse-label">Sobre el alimento</div>
+      <div class="verse-text">"Si, pues, coméis o bebéis, o hacéis otra cosa, hacedlo todo para la gloria de Dios."</div>
+      <div class="verse-ref">— 1 Corintios 10:31</div>
+    </div>
+
+    <div class="section-title"><h2>⊹ 6 Meals · Timeline</h2><div class="count">~3.450 kcal</div></div>
+
+    <div class="timeline">
+
+      <div class="meal">
+        <div class="meal-head">
+          <div><div class="meal-num">01 · Pre entreno</div><div class="meal-title">First <em>Light</em></div></div>
+          <div class="meal-time">07:00</div>
+        </div>
+        <div class="meal-subtitle">75–90 min antes del gym · café 30 min antes</div>
+        <div class="meal-items">
+          <div class="meal-item"><span class="qty">2</span><span class="name">huevos enteros</span></div>
+          <div class="meal-item"><span class="qty">6</span><span class="name">claras</span></div>
+          <div class="meal-item"><span class="qty">200 g</span><span class="name">arroz cocido</span></div>
+          <div class="meal-item"><span class="qty">80 g</span><span class="name">palta</span></div>
+          <div class="meal-item"><span class="qty">80 g</span><span class="name">espinaca con ajo</span></div>
+          <div class="meal-item"><span class="qty">pizca</span><span class="name">sal rosa</span></div>
+          <div class="meal-item"><span class="qty">200 ml</span><span class="name">café solo</span></div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-macro kcal"><span class="meal-macro-label">KCAL</span><span class="meal-macro-val">720</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">P</span><span class="meal-macro-val">52 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">C</span><span class="meal-macro-val">52 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">G</span><span class="meal-macro-val">18 g</span></div>
+        </div>
+        <div class="meal-why"><span class="label">Por qué</span>Carbos lentos para glucógeno, proteína completa, nitratos de espinaca para óxido nítrico, cafeína para mejorar fuerza 5–8%.</div>
+      </div>
+
+      <div class="meal key">
+        <div class="meal-head">
+          <div><div class="meal-num">02 · POST ENTRENO · Ventana</div><div class="meal-title">The <em>Window</em></div></div>
+          <div class="meal-time">10:15</div>
+        </div>
+        <div class="meal-subtitle">Dentro de los 30 min post última serie</div>
+        <div class="meal-items">
+          <div class="meal-item"><span class="qty">2 med.</span><span class="name">proteína whey (en agua)</span></div>
+          <div class="meal-item"><span class="qty">2</span><span class="name">bananas maduras</span></div>
+          <div class="meal-item"><span class="qty">10 g</span><span class="name">creatina monohidrato</span></div>
+          <div class="meal-item"><span class="qty">10 g</span><span class="name">glutamina</span></div>
+          <div class="meal-item"><span class="qty">pizca</span><span class="name">sal rosa</span></div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-macro kcal"><span class="meal-macro-label">KCAL</span><span class="meal-macro-val">450</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">P</span><span class="meal-macro-val">55 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">C</span><span class="meal-macro-val">60 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">G</span><span class="meal-macro-val">2 g</span></div>
+        </div>
+        <div class="meal-why"><span class="label">Por qué</span>2 bananas dan pico de insulina natural. Whey + creatina + glutamina entran al músculo en máxima sensibilidad. Sin grasas para no frenar la digestión.</div>
+      </div>
+
+      <div class="meal">
+        <div class="meal-head">
+          <div><div class="meal-num">03 · Almuerzo</div><div class="meal-title">Iron <em>Load</em></div></div>
+          <div class="meal-time">13:00</div>
+        </div>
+        <div class="meal-subtitle">2–3 h después del shake</div>
+        <div class="meal-items">
+          <div class="meal-item"><span class="qty">250 g</span><span class="name">carne magra (roja 2–3×/sem)</span></div>
+          <div class="meal-item"><span class="qty">200 g</span><span class="name">arroz cocido o batata</span></div>
+          <div class="meal-item"><span class="qty">150 g</span><span class="name">brócoli al vapor</span></div>
+          <div class="meal-item"><span class="qty">80 g</span><span class="name">remolacha cocida o cruda</span></div>
+          <div class="meal-item"><span class="qty">1 cda</span><span class="name">oliva extra virgen</span></div>
+          <div class="meal-item"><span class="qty">—</span><span class="name">ajo + cúrcuma + pimienta + limón</span></div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-macro kcal"><span class="meal-macro-label">KCAL</span><span class="meal-macro-val">640</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">P</span><span class="meal-macro-val">58 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">C</span><span class="meal-macro-val">50 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">G</span><span class="meal-macro-val">18 g</span></div>
+        </div>
+        <div class="meal-why"><span class="label">Por qué</span>Carne roja aporta hierro hemo, zinc y creatina natural. Brócoli (DIM) controla estrógenos. Remolacha sube óxido nítrico. Limón triplica absorción del hierro.</div>
+      </div>
+
+      <div class="meal">
+        <div class="meal-head">
+          <div><div class="meal-num">04 · Pre cardio</div><div class="meal-title">Fuel <em>Up</em></div></div>
+          <div class="meal-time">16:30</div>
+        </div>
+        <div class="meal-subtitle">60–75 min antes de la bici</div>
+        <div class="meal-items">
+          <div class="meal-item"><span class="qty">200 g</span><span class="name">pollo suprema</span></div>
+          <div class="meal-item"><span class="qty">150 g</span><span class="name">arroz cocido o batata</span></div>
+          <div class="meal-item"><span class="qty">80 g</span><span class="name">palta</span></div>
+          <div class="meal-item"><span class="qty">100 g</span><span class="name">rúcula + tomate + pepino</span></div>
+          <div class="meal-item"><span class="qty">1 cda</span><span class="name">oliva + limón</span></div>
+          <div class="meal-item"><span class="qty">20 g</span><span class="name">nueces</span></div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-macro kcal"><span class="meal-macro-label">KCAL</span><span class="meal-macro-val">640</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">P</span><span class="meal-macro-val">52 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">C</span><span class="meal-macro-val">45 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">G</span><span class="meal-macro-val">22 g</span></div>
+        </div>
+        <div class="meal-why"><span class="label">Por qué</span>Llegás a la bici con glucógeno cargado sin pesadez. Grasas buenas mantienen hormonas. Nueces aportan omega 3 y magnesio.</div>
+      </div>
+
+      <div class="meal">
+        <div class="meal-head">
+          <div><div class="meal-num">05 · Post cardio</div><div class="meal-title">Recover</div></div>
+          <div class="meal-time">19:00</div>
+        </div>
+        <div class="meal-subtitle">30–45 min después de bajar de la bici</div>
+        <div class="meal-items">
+          <div class="meal-item"><span class="qty">6</span><span class="name">claras</span></div>
+          <div class="meal-item"><span class="qty">1</span><span class="name">huevo entero</span></div>
+          <div class="meal-item"><span class="qty">4</span><span class="name">galletas de arroz</span></div>
+          <div class="meal-item"><span class="qty">1</span><span class="name">manzana verde</span></div>
+          <div class="meal-item"><span class="qty">20 g</span><span class="name">almendras</span></div>
+          <div class="meal-item"><span class="qty">—</span><span class="name">matcha o té verde</span></div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-macro kcal"><span class="meal-macro-label">KCAL</span><span class="meal-macro-val">430</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">P</span><span class="meal-macro-val">33 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">C</span><span class="meal-macro-val">40 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">G</span><span class="meal-macro-val">14 g</span></div>
+        </div>
+        <div class="meal-why"><span class="label">Por qué</span>Proteína moderada, carbos rápidos para glucógeno. Matcha aporta L-teanina + EGCG → recuperación y enfoque sin nervios.</div>
+      </div>
+
+      <div class="meal">
+        <div class="meal-head">
+          <div><div class="meal-num">06 · Cena</div><div class="meal-title">Slow <em>Build</em></div></div>
+          <div class="meal-time">21:00</div>
+        </div>
+        <div class="meal-subtitle">2 h antes de dormir</div>
+        <div class="meal-items">
+          <div class="meal-item"><span class="qty">250 g</span><span class="name">pollo o carne magra</span></div>
+          <div class="meal-item"><span class="qty">200 g</span><span class="name">papa (enfriada + recalentada)</span></div>
+          <div class="meal-item"><span class="qty">150 g</span><span class="name">calabaza asada</span></div>
+          <div class="meal-item"><span class="qty">100 g</span><span class="name">espinaca o acelga con ajo</span></div>
+          <div class="meal-item"><span class="qty">1 cda</span><span class="name">oliva + cúrcuma + pimienta</span></div>
+          <div class="meal-item"><span class="qty">opc. 2</span><span class="name">huevos duros (caseína-like)</span></div>
+        </div>
+        <div class="meal-macros">
+          <div class="meal-macro kcal"><span class="meal-macro-label">KCAL</span><span class="meal-macro-val">650</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">P</span><span class="meal-macro-val">60 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">C</span><span class="meal-macro-val">60 g</span></div>
+          <div class="meal-macro"><span class="meal-macro-label">G</span><span class="meal-macro-val">14 g</span></div>
+        </div>
+        <div class="meal-why"><span class="label">Por qué</span>Carbos lentos sostienen glucemia nocturna. Almidón resistente mejora microbiota. Huevos duros aportan liberación proteica sostenida durante el sueño.</div>
+      </div>
+
+    </div>
+
+    <div class="footer-note"><em>Eat the plan.</em> · Total ≈ 3.530 kcal</div>
+  </div>
+
+  <div class="view" id="view-supps">
+    <div class="verse" style="margin-top:20px">
+      <div class="verse-label">Sobre el cuidado del cuerpo</div>
+      <div class="verse-text">"Amado, yo deseo que tú seas prosperado en todas las cosas, y que tengas salud, así como prospera tu alma."</div>
+      <div class="verse-ref">— 3 Juan 1:2</div>
+    </div>
+
+    <div class="supp-group-title"><span class="num">I.</span><span class="label">Pre / Durante entreno</span><span class="line"></span></div>
+    <div class="supp-card">
+      <div class="supp-pill">⚡</div>
+      <div class="supp-info"><div class="supp-name">Beta alanina</div><div class="supp-meta"><span class="dose">3 g</span> · Resistencia, buffer ácido láctico</div></div>
+      <div class="supp-when">Pre</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">💨</div>
+      <div class="supp-info"><div class="supp-name">Óxido nítrico (citrulina + arginina)</div><div class="supp-meta"><span class="dose">2 medidas</span> · Pump, vasodilatación</div></div>
+      <div class="supp-when">Pre</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🍵</div>
+      <div class="supp-info"><div class="supp-name">Matcha</div><div class="supp-meta"><span class="dose">1 taza</span> · L-teanina + cafeína = enfoque limpio</div></div>
+      <div class="supp-when">Pre</div>
+    </div>
+
+    <div class="supp-group-title"><span class="num">II.</span><span class="label">Post entreno · Ventana</span><span class="line"></span></div>
+    <div class="supp-card">
+      <div class="supp-pill key">⚡</div>
+      <div class="supp-info"><div class="supp-name">Creatina monohidrato</div><div class="supp-meta"><span class="dose">10 g</span> · Fuerza, volumen, recuperación</div></div>
+      <div class="supp-when">10:15</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🧬</div>
+      <div class="supp-info"><div class="supp-name">Glutamina</div><div class="supp-meta"><span class="dose">10 g</span> · Recuperación + intestino</div></div>
+      <div class="supp-when">10:15</div>
+    </div>
+
+    <div class="supp-group-title"><span class="num">III.</span><span class="label">Con almuerzo · 13:00</span><span class="line"></span></div>
+    <div class="supp-card">
+      <div class="supp-pill">🐟</div>
+      <div class="supp-info"><div class="supp-name">Aceite de pescado (Omega 3)</div><div class="supp-meta"><span class="dose">3 g</span> · Anti-inflamatorio, hormonal</div></div>
+      <div class="supp-when">13:00</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">☀</div>
+      <div class="supp-info"><div class="supp-name">Vitamina D3</div><div class="supp-meta"><span class="dose">5.000 UI</span> · Testo, huesos, inmunidad</div></div>
+      <div class="supp-when">13:00</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">💊</div>
+      <div class="supp-info"><div class="supp-name">Multivitamínico Universal Daily</div><div class="supp-meta"><span class="dose">2 unidades</span> · Cobertura de micros</div></div>
+      <div class="supp-when">13:00</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🟡</div>
+      <div class="supp-info"><div class="supp-name">Cúrcuma</div><div class="supp-meta"><span class="dose">1 g</span> · Anti-inflamatorio (con pimienta)</div></div>
+      <div class="supp-when">13:00</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🦠</div>
+      <div class="supp-info"><div class="supp-name">Probiótico Lactobacillus</div><div class="supp-meta"><span class="dose">1 cápsula</span> · Salud intestinal + absorción</div></div>
+      <div class="supp-when">13:00</div>
+    </div>
+
+    <div class="supp-group-title"><span class="num">IV.</span><span class="label">Antioxidantes · Detox</span><span class="line"></span></div>
+    <div class="supp-card">
+      <div class="supp-pill">🛡</div>
+      <div class="supp-info"><div class="supp-name">N-Acetil Cisteína (NAC)</div><div class="supp-meta"><span class="dose">2 g</span> · Glutatión, hígado, pulmones</div></div>
+      <div class="supp-when">Ayuno</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">⚙</div>
+      <div class="supp-info"><div class="supp-name">CoQ10</div><div class="supp-meta"><span class="dose">300 mg</span> · Mitocondrias, corazón, energía</div></div>
+      <div class="supp-when">Con grasa</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🌀</div>
+      <div class="supp-info"><div class="supp-name">Ácido alfa lipoico (tióctico)</div><div class="supp-meta"><span class="dose">600 mg</span> · Antioxidante + sensibilidad insulina</div></div>
+      <div class="supp-when">Ayuno</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🍊</div>
+      <div class="supp-info"><div class="supp-name">Vitamina C (ácido ascórbico)</div><div class="supp-meta"><span class="dose">2 g</span> · Antioxidante, colágeno, inmunidad</div></div>
+      <div class="supp-when">Repartir</div>
+    </div>
+
+    <div class="supp-group-title"><span class="num">V.</span><span class="label">Articulaciones · Tejido</span><span class="line"></span></div>
+    <div class="supp-card">
+      <div class="supp-pill">🦴</div>
+      <div class="supp-info"><div class="supp-name">Colágeno hidrolizado</div><div class="supp-meta"><span class="dose">10 g</span> · Tendones, articulaciones, piel</div></div>
+      <div class="supp-when">Con vit C</div>
+    </div>
+
+    <div class="supp-group-title"><span class="num">VI.</span><span class="label">Night Stack · Sueño</span><span class="line"></span></div>
+    <div class="supp-card">
+      <div class="supp-pill">🌿</div>
+      <div class="supp-info"><div class="supp-name">Ashwagandha</div><div class="supp-meta"><span class="dose">600 mg</span> · Baja cortisol, mejora testo</div></div>
+      <div class="supp-when">21:00</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🌙</div>
+      <div class="supp-info"><div class="supp-name">Bisglicinato de magnesio</div><div class="supp-meta"><span class="dose">300–400 mg</span> · Recuperación + sueño profundo</div></div>
+      <div class="supp-when">22:30</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">💤</div>
+      <div class="supp-info"><div class="supp-name">Glicina</div><div class="supp-meta"><span class="dose">3 g</span> · Calidad de sueño, GH nocturna</div></div>
+      <div class="supp-when">22:30</div>
+    </div>
+    <div class="supp-card">
+      <div class="supp-pill">🍵</div>
+      <div class="supp-info"><div class="supp-name">Melisa + Valeriana + Manzanilla</div><div class="supp-meta"><span class="dose">Infusión</span> · Sistema nervioso, sueño</div></div>
+      <div class="supp-when">22:30</div>
+    </div>
+
+    <div class="section-title"><h2>⊹ Power Foods</h2><div class="count">12 items</div></div>
+    <div class="foods-grid">
+      <div class="food-card"><div class="food-emoji">🥬</div><div class="food-name">Espinaca</div><div class="food-benefit">Hierro + nitratos → oxigenación</div></div>
+      <div class="food-card"><div class="food-emoji">🥦</div><div class="food-name">Brócoli</div><div class="food-benefit">DIM → controla estrógenos</div></div>
+      <div class="food-card"><div class="food-emoji">🟣</div><div class="food-name">Remolacha</div><div class="food-benefit">Óxido nítrico → bici</div></div>
+      <div class="food-card"><div class="food-emoji">🌿</div><div class="food-name">Rúcula</div><div class="food-benefit">Nitratos + vitamina K</div></div>
+      <div class="food-card"><div class="food-emoji">🧄</div><div class="food-name">Ajo crudo</div><div class="food-benefit">Alicina → circulación + testo</div></div>
+      <div class="food-card"><div class="food-emoji">🟡</div><div class="food-name">Cúrcuma</div><div class="food-benefit">Anti-inflamatorio</div></div>
+      <div class="food-card"><div class="food-emoji">🫚</div><div class="food-name">Jengibre</div><div class="food-benefit">Digestión + anti-inflamatorio</div></div>
+      <div class="food-card"><div class="food-emoji">🌰</div><div class="food-name">Canela</div><div class="food-benefit">Sensibilidad insulina</div></div>
+      <div class="food-card"><div class="food-emoji">🥜</div><div class="food-name">Nueces</div><div class="food-benefit">Omega 3 + magnesio</div></div>
+      <div class="food-card"><div class="food-emoji">🥖</div><div class="food-name">Almendras</div><div class="food-benefit">Magnesio + vitamina E</div></div>
+      <div class="food-card"><div class="food-emoji">🫒</div><div class="food-name">Oliva EV</div><div class="food-benefit">Grasas hormonales</div></div>
+      <div class="food-card"><div class="food-emoji">🍵</div><div class="food-name">Matcha</div><div class="food-benefit">L-teanina + EGCG</div></div>
+    </div>
+
+    <div class="footer-note"><em>Stack stays consistent.</em> · 18 items</div>
+  </div>
+
+  <div class="view" id="view-faith">
+    <div class="section-title" style="margin-top:20px"><h2>✝ Faith · Strength of Spirit</h2><div class="count">8 verses</div></div>
+
+    <div class="scripture-card">
+      <div class="scripture-cat">Fuerza</div>
+      <div class="scripture-text">"Todo lo puedo en Cristo que me fortalece."</div>
+      <div class="scripture-ref">Filipenses 4:13</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">El cuerpo como templo</div>
+      <div class="scripture-text">"¿O ignoráis que vuestro cuerpo es templo del Espíritu Santo, el cual está en vosotros, el cual tenéis de Dios, y que no sois vuestros? Porque habéis sido comprados por precio; glorificad, pues, a Dios en vuestro cuerpo."</div>
+      <div class="scripture-ref">1 Corintios 6:19–20</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">Disciplina</div>
+      <div class="scripture-text">"Todo aquel que lucha, de todo se abstiene; ellos, a la verdad, para recibir una corona corruptible, pero nosotros, una incorruptible."</div>
+      <div class="scripture-ref">1 Corintios 9:25</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">Perseverancia</div>
+      <div class="scripture-text">"Los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán."</div>
+      <div class="scripture-ref">Isaías 40:31</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">Trabajo y esfuerzo</div>
+      <div class="scripture-text">"Y todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres."</div>
+      <div class="scripture-ref">Colosenses 3:23</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">El alimento</div>
+      <div class="scripture-text">"Si, pues, coméis o bebéis, o hacéis otra cosa, hacedlo todo para la gloria de Dios."</div>
+      <div class="scripture-ref">1 Corintios 10:31</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">Descanso</div>
+      <div class="scripture-text">"En paz me acostaré, y asimismo dormiré; porque solo tú, Jehová, me haces vivir confiado."</div>
+      <div class="scripture-ref">Salmos 4:8</div>
+    </div>
+    <div class="scripture-card">
+      <div class="scripture-cat">Renovación diaria</div>
+      <div class="scripture-text">"Por tanto, no desmayamos; antes, aunque este nuestro hombre exterior se va desgastando, el interior, no obstante, se renueva de día en día."</div>
+      <div class="scripture-ref">2 Corintios 4:16</div>
+    </div>
+
+    <div class="footer-note"><em>Soli Deo gloria.</em></div>
+  </div>
+
+  <div class="view" id="view-schedule">
+    <div class="verse" style="margin-top:20px">
+      <div class="verse-label">Sobre el tiempo</div>
+      <div class="verse-text">"Todo tiene su tiempo, y todo lo que se quiere debajo del cielo tiene su hora."</div>
+      <div class="verse-ref">— Eclesiastés 3:1</div>
+    </div>
+
+    <div class="section-title"><h2>⊹ Daily Protocol</h2><div class="count">24h</div></div>
+
+    <div class="schedule">
+      <div class="schedule-row"><div class="schedule-time">06:30</div><div class="schedule-action">NAC + ác. tióctico (ayuno) + 500 ml agua</div><div class="schedule-icon">🛡</div></div>
+      <div class="schedule-row"><div class="schedule-time">07:00</div><div class="schedule-action">Comida 1 — Pre entreno</div><div class="schedule-icon">🥚</div></div>
+      <div class="schedule-row"><div class="schedule-time">08:00</div><div class="schedule-action">Café + matcha · Beta alanina + óxido nítrico</div><div class="schedule-icon">☕</div></div>
+      <div class="schedule-row highlight"><div class="schedule-time">08:30</div><div class="schedule-action">Entrenamiento de fuerza · 90 min</div><div class="schedule-icon">🏋</div></div>
+      <div class="schedule-row highlight"><div class="schedule-time">10:15</div><div class="schedule-action">Comida 2 — Shake + creatina + glutamina</div><div class="schedule-icon">⚡</div></div>
+      <div class="schedule-row"><div class="schedule-time">13:00</div><div class="schedule-action">Comida 3 + Omega 3 + D3 + Multi + Cúrcuma + Probiótico + Colágeno + Vit C</div><div class="schedule-icon">💊</div></div>
+      <div class="schedule-row"><div class="schedule-time">14:00</div><div class="schedule-action">CoQ10 (con grasa de la comida)</div><div class="schedule-icon">⚙</div></div>
+      <div class="schedule-row"><div class="schedule-time">16:30</div><div class="schedule-action">Comida 4 — Pre cardio</div><div class="schedule-icon">🍗</div></div>
+      <div class="schedule-row highlight"><div class="schedule-time">18:00</div><div class="schedule-action">Bici fija 40 min · LISS + electrolitos</div><div class="schedule-icon">🚴</div></div>
+      <div class="schedule-row"><div class="schedule-time">19:00</div><div class="schedule-action">Comida 5 — Post cardio + matcha</div><div class="schedule-icon">🥚</div></div>
+      <div class="schedule-row"><div class="schedule-time">21:00</div><div class="schedule-action">Comida 6 — Cena + Ashwagandha</div><div class="schedule-icon">🍠</div></div>
+      <div class="schedule-row highlight"><div class="schedule-time">22:30</div><div class="schedule-action">Magnesio + Glicina + Infusión hierbas</div><div class="schedule-icon">🌙</div></div>
+      <div class="schedule-row"><div class="schedule-time">23:30</div><div class="schedule-action">Dormir · objetivo 7,5–8 h</div><div class="schedule-icon">💤</div></div>
+    </div>
+
+    <div class="section-title"><h2>⊹ Hydration Schedule</h2><div class="count">~4 L</div></div>
+    <div class="schedule">
+      <div class="schedule-row"><div class="schedule-time">06:30</div><div class="schedule-action">500 ml al levantarte (con limón)</div><div class="schedule-icon">💧</div></div>
+      <div class="schedule-row"><div class="schedule-time">08–10</div><div class="schedule-action">750 ml pre/post entreno fuerza</div><div class="schedule-icon">💧</div></div>
+      <div class="schedule-row"><div class="schedule-time">13–16</div><div class="schedule-action">750 ml entre almuerzo y tarde</div><div class="schedule-icon">💧</div></div>
+      <div class="schedule-row highlight"><div class="schedule-time">18:00</div><div class="schedule-action">750 ml en bici + electrolitos</div><div class="schedule-icon">⚡</div></div>
+      <div class="schedule-row"><div class="schedule-time">21:00</div><div class="schedule-action">500 ml en la cena</div><div class="schedule-icon">💧</div></div>
+      <div class="schedule-row"><div class="schedule-time">resto</div><div class="schedule-action">A sorbos durante el día</div><div class="schedule-icon">💧</div></div>
+    </div>
+
+    <div class="footer-note"><em>Time builds muscle.</em></div>
+  </div>
+
+</div>
+
+<nav class="nav">
+  <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◉</span><span class="nav-label">Today</span></button>
+  <button class="nav-item" data-view="meals"><span class="nav-icon">⊞</span><span class="nav-label">Meals</span></button>
+  <button class="nav-item" data-view="supps"><span class="nav-icon">⚡</span><span class="nav-label">Stack</span></button>
+  <button class="nav-item" data-view="schedule"><span class="nav-icon">◷</span><span class="nav-label">Time</span></button>
+  <button class="nav-item" data-view="faith"><span class="nav-icon">✝</span><span class="nav-label">Faith</span></button>
+</nav>
+
+<script>
+  const navItems = document.querySelectorAll('.nav-item');
+  const views = document.querySelectorAll('.view');
+  navItems.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.view;
+      navItems.forEach(b => b.classList.remove('active'));
+      views.forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-' + target).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('.meal, .supp-card, .food-card, .key-card, .scripture-card').forEach(el => {
+    el.addEventListener('touchstart', () => el.style.opacity = '0.85', {passive:true});
+    el.addEventListener('touchend', () => el.style.opacity = '1', {passive:true});
+  });
+</script>
+</body>
+</html>
